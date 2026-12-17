@@ -1,0 +1,6 @@
+name: ElevatorPlugin
+version: '${version}'
+
+main: elevator.main
+api-version: '26.3'
+load: POSTWORLD
