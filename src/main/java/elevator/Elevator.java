@@ -1,56 +1,53 @@
 package elevator;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
 
-import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public class Elevator {
     private final String name;
     private final UUID markerEntityUUID;
-    private float maxSpeed;
-    private float acceleration;
+    private final ElevatorDefinition definition;
     private float currentSpeed;
     private float currentHeight;
     private int currentFloor;
-    private int targetFloor;
-    private List<Integer> floorHeights;
+    private Map<Integer,Integer> floorHeights;//<階層,y座標>
 
-    public Elevator(String name, UUID markerEntityUUID) {
+    public void addFloor(int floor, int height){
+        floorHeights.put(floor,height);
+    }
+
+    public Elevator(String name, ElevatorDefinition definition, UUID markerEntityUUID) {
         this.name = name;
+        this.definition = definition;
         this.markerEntityUUID = markerEntityUUID;
     }
 
 
-    public void moveToFloor(int floorHeight) {
-        Entity
-        for (Entity entity : location.getWorld().getNearbyEntities(
-                location,
-                1, 1, 1)) {
-            if(entity.getScoreboardTags().contains("playerHead")) {
-                entity.remove();
-                break;
-            }
+    public void moveToFloor(int floor) {
+        Entity marker = Bukkit.getEntity(markerEntityUUID);
+        Location location = marker.getLocation();
+        for (Entity entity : location.getWorld().getNearbyEntities(location, 3, 3, 3)) {
+            if(entity instanceof Player player) moveElevator(player,floorHeights.get(currentFloor),floorHeights.get(floor));
         }
-
     }
 
     /**
      * @param startY   始点のy座標
      * @param endY     終点のy座標
-     * @param accel    加速度（ブロック/秒²）減速にも同じ値を使う
-     * @param maxSpeed 最高速度（ブロック/秒）
      */
     public void moveElevator(Player player,
-                             double startY, double endY,
-                             double accel, double maxSpeed) {
-        if (accel <= 0 || maxSpeed <= 0) throw new IllegalArgumentException();
+                             double startY, double endY) {
+        double acceleration = definition.getAcceleration();
+        double maxSpeed = definition.getMaxSpeed();
+        if (acceleration <= 0 || maxSpeed <= 0) throw new IllegalArgumentException();
 
-        double a = accel / 400.0;      // ブロック/tick²
+        double a = acceleration / 400.0;      // ブロック/tick²
         double vMax = maxSpeed / 20.0; // ブロック/tick
         double dir = Math.signum(endY - startY);
 
