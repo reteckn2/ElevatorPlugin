@@ -1,7 +1,6 @@
 package elevator;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -10,15 +9,15 @@ import java.util.Set;
 *
 **/
 public class ElevatorDefinition {
-    private final String name;
+    private final String id;
     private float maxSpeed;
     private float acceleration;
     private static final Map<String, ElevatorDefinition> definitionMap = new HashMap<>();
 
 
-    ElevatorDefinition(String name){
-        this.name = name;
-        definitionMap.put(name,this);
+    ElevatorDefinition(String id){
+        this.id = id;
+        definitionMap.put(id,this);
     }
 
 
@@ -39,4 +38,8 @@ public class ElevatorDefinition {
     }
 
     public static Set<String> getIds(){return definitionMap.keySet();}
+
+    public static ElevatorDefinition getById(String id){return definitionMap.get(id);}
+
+    public String getId() {return id;}
 }

@@ -71,30 +71,10 @@ public class MarkerManager implements Listener {
         location.setRotation(Math.round(player.getYaw() / 90.0f) * 90.0f, 0);
 
         player.getWorld().spawn(location, BlockDisplay.class, display ->
-                display.getPersistentDataContainer().set(main.getClockKey(), PersistentDataType.STRING, clockID));
+                display.getPersistentDataContainer().set(main.getElevatorKey(), PersistentDataType.STRING, clockID));
         player.sendMessage("§aマーカーを配置しました。");
     }
 
-    public static void summonEmitterMarker(Player player, String EmitterID) {
-        if (!Emitter.getEmitterIds().contains(EmitterID)) {
-            player.sendMessage("§cエミッター '" + EmitterID + "' は定義されていません。");
-            return;
-        }
-        Block target = player.getTargetBlockExact(5);
-        if (target == null) {
-            player.sendMessage("§c視界にブロックがありません。");
-            return;
-        }
-        Location location = target.getLocation();
-        location.setYaw(player.getYaw() + 180);
-        location.setPitch(-player.getPitch());
-
-        player.getWorld().spawn(location, BlockDisplay.class, display -> {
-            display.getPersistentDataContainer().set(main.getEmitterKey(), PersistentDataType.STRING, EmitterID);
-            display.getScoreboardTags().add("emitter");
-                });
-        player.sendMessage("§aマーカーを配置しました。");
-    }
 
     /** プラグイン起動時にすでにロードされているマーカーを登録する(追加イベントは飛んでこないため)。 */
     public static void scanLoadedEntities() {
@@ -107,7 +87,7 @@ public class MarkerManager implements Listener {
 
     private static void register(BlockDisplay display) {
         PersistentDataContainer pdc = display.getPersistentDataContainer();
-        if(!pdc.has(main.getClockKey()) && !pdc.has(main.getEmitterKey()))return;
+        if(!pdc.has(main.getElevatorKey()))return;
         MARKERS.put(display.getUniqueId(), display);
     }
 

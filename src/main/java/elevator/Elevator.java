@@ -6,6 +6,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -13,6 +14,7 @@ public class Elevator {
     private final String name;
     private final UUID markerEntityUUID;
     private final ElevatorDefinition definition;
+    private final static Map<String, Elevator> elevatorMap = new HashMap<>();
     private float currentSpeed;
     private float currentHeight;
     private int currentFloor;
@@ -26,6 +28,7 @@ public class Elevator {
         this.name = name;
         this.definition = definition;
         this.markerEntityUUID = markerEntityUUID;
+        elevatorMap.put(name,this);
     }
 
 
@@ -100,6 +103,8 @@ public class Elevator {
             task.cancel();
         }, restore, 1L, 1L); // 第3引数はログアウト時などの後始末
     }
+
+    public static Elevator getById(String id) {return elevatorMap.get(id);}
 
 
     public String getName() {
